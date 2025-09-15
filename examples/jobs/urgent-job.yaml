@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: urgent-job
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        green-scheduler.io/policy: "immediate"
+        green-scheduler.io/region: "US-PJM"
+    spec:
+      schedulerName: green-scheduler
+      containers:
+      - name: urgent-task
+        image: alpine:latest
+        command: ["sh", "-c", "echo 'Running urgent task...'; sleep 300; echo 'Task complete!'"]
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "512Mi"
+          limits:
+            cpu: "1"
+            memory: "1Gi"
+      restartPolicy: Never
+  backoffLimit: 1

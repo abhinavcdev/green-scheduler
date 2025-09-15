@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ml-training-job
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        green-scheduler.io/policy: "prefer-low-carbon"
+        green-scheduler.io/max-delay: "6h"
+        green-scheduler.io/region: "US-ERCOT"
+    spec:
+      schedulerName: green-scheduler
+      containers:
+      - name: trainer
+        image: tensorflow/tensorflow:latest-gpu
+        command: ["python", "-c", "import tensorflow as tf; import time; print('Training model...'); time.sleep(3600); print('Training complete!')"]
+        resources:
+          requests:
+            cpu: "4"
+            memory: "8Gi"
+          limits:
+            cpu: "8"
+            memory: "16Gi"
+      restartPolicy: Never
+  backoffLimit: 3

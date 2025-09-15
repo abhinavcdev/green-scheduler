@@ -1,0 +1,33 @@
+energy:
+  provider: "watttime"
+  username: ""  # Set via environment variable GCS_USERNAME
+  password: ""  # Set via environment variable GCS_PASSWORD
+  defaultRegion: "US-ERCOT"
+  defaultThreshold: 400  # gCO2eq/kWh
+  cacheTTL: "10m"
+
+regions:
+  US-ERCOT:
+    carbonThreshold: 350
+    timeZone: "America/Chicago"
+  US-CAISO:
+    carbonThreshold: 300
+    timeZone: "America/Los_Angeles"
+  US-PJM:
+    carbonThreshold: 450
+    timeZone: "America/New_York"
+  US-NYISO:
+    carbonThreshold: 350
+    timeZone: "America/New_York"
+  US-MISO:
+    carbonThreshold: 400
+    timeZone: "America/Chicago"
+
+metrics:
+  enabled: true
+  port: 8080
+  path: "/metrics"
+
+logging:
+  level: "info"
+  format: "text"

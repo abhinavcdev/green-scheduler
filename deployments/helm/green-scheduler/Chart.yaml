@@ -1,0 +1,16 @@
+apiVersion: v2
+name: green-scheduler
+description: A Kubernetes scheduler that automatically delays batch jobs until grid electricity has low carbon intensity
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - kubernetes
+  - scheduler
+  - sustainability
+  - carbon
+  - green-computing
+home: https://github.com/abhinavcdev/green-scheduler
+maintainers:
+  - name: Abhinav
+    email: chabhinav.95@gmail.com

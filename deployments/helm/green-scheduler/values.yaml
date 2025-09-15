@@ -1,0 +1,67 @@
+# Default values for green-scheduler
+replicaCount: 1
+
+image:
+  repository: green-scheduler
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+rbac:
+  create: true
+
+config:
+  energy:
+    provider: "watttime"
+    username: ""
+    password: ""
+    defaultRegion: "US-ERCOT"
+    defaultThreshold: 400
+    cacheTTL: "10m"
+  
+  regions:
+    US-ERCOT:
+      carbonThreshold: 350
+    US-CAISO:
+      carbonThreshold: 300
+    US-PJM:
+      carbonThreshold: 450
+  
+  metrics:
+    enabled: true
+    port: 8080
+    path: "/metrics"
+  
+  logging:
+    level: "info"
+    format: "text"
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s

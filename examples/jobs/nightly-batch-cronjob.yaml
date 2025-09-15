@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-batch-job
+  namespace: default
+spec:
+  schedule: "0 0 * * *"  # Run at midnight every day
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            green-scheduler.io/policy: "prefer-low-carbon"
+            green-scheduler.io/max-delay: "4h"  # Allow up to 4 hours delay for better carbon intensity
+            green-scheduler.io/region: "US-ERCOT"
+        spec:
+          schedulerName: green-scheduler
+          containers:
+          - name: batch-processor
+            image: python:3.9
+            command: ["python", "-c", "import time; print('Running nightly batch job...'); time.sleep(1200); print('Batch job complete!')"]
+            resources:
+              requests:
+                cpu: "1"
+                memory: "2Gi"
+              limits:
+                cpu: "2"
+                memory: "4Gi"
+          restartPolicy: Never

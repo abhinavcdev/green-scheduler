@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: data-processing-job
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        green-scheduler.io/policy: "carbon-only"
+        green-scheduler.io/region: "US-CAISO"
+    spec:
+      schedulerName: green-scheduler
+      containers:
+      - name: processor
+        image: python:3.9
+        command: ["python", "-c", "import time; print('Processing data...'); time.sleep(1800); print('Processing complete!')"]
+        resources:
+          requests:
+            cpu: "2"
+            memory: "4Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+      restartPolicy: Never
+  backoffLimit: 2

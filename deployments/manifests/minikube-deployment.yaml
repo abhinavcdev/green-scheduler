@@ -1,0 +1,136 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: green-scheduler
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: green-scheduler
+  namespace: green-scheduler
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: green-scheduler
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["pods/binding"]
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: green-scheduler
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: green-scheduler
+subjects:
+  - kind: ServiceAccount
+    name: green-scheduler
+    namespace: green-scheduler
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: green-scheduler-config
+  namespace: green-scheduler
+data:
+  config.yaml: |
+    energy:
+      provider: "mock"  # Use the mock provider for local testing
+      defaultRegion: "US-ERCOT"
+      defaultThreshold: 400  # gCO2eq/kWh
+      cacheTTL: "10m"
+
+    regions:
+      US-ERCOT:
+        carbonThreshold: 350
+        timeZone: "America/Chicago"
+      US-CAISO:
+        carbonThreshold: 300
+        timeZone: "America/Los_Angeles"
+      US-PJM:
+        carbonThreshold: 450
+        timeZone: "America/New_York"
+
+    metrics:
+      enabled: true
+      port: 8080
+      path: "/metrics"
+
+    logging:
+      level: "info"
+      format: "text"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: green-scheduler
+  namespace: green-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: green-scheduler
+  template:
+    metadata:
+      labels:
+        app: green-scheduler
+    spec:
+      serviceAccountName: green-scheduler
+      containers:
+      - name: scheduler
+        image: green-scheduler:latest
+        imagePullPolicy: Never  # Important for Minikube to use local image
+        command: ["./scheduler"]
+        args:
+        - "--config=/etc/green-scheduler/config.yaml"
+        ports:
+        - containerPort: 8080
+          name: http
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: config-volume
+          mountPath: /etc/green-scheduler
+      volumes:
+      - name: config-volume
+        configMap:
+          name: green-scheduler-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: green-scheduler
+  namespace: green-scheduler
+spec:
+  selector:
+    app: green-scheduler
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http

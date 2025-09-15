@@ -1,0 +1,64 @@
+---
+# Job with immediate policy - will run right away regardless of carbon intensity
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: immediate-policy-job
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        green-scheduler.io/policy: "immediate"
+        green-scheduler.io/region: "US-ERCOT"
+    spec:
+      schedulerName: green-scheduler
+      containers:
+      - name: test-container
+        image: busybox
+        command: ["sh", "-c", "echo 'Starting immediate policy job at: '$(date); sleep 10; echo 'Job completed at: '$(date)"]
+      restartPolicy: Never
+  backoffLimit: 0
+---
+# Job with prefer-low-carbon policy - will wait for low carbon intensity but run after max delay
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: prefer-low-carbon-job
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        green-scheduler.io/policy: "prefer-low-carbon"
+        green-scheduler.io/max-delay: "1m"  # Short delay for testing
+        green-scheduler.io/region: "US-ERCOT"
+    spec:
+      schedulerName: green-scheduler
+      containers:
+      - name: test-container
+        image: busybox
+        command: ["sh", "-c", "echo 'Starting prefer-low-carbon job at: '$(date); sleep 10; echo 'Job completed at: '$(date)"]
+      restartPolicy: Never
+  backoffLimit: 0
+---
+# Job with carbon-only policy - will only run during low carbon intensity periods
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: carbon-only-job
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        green-scheduler.io/policy: "carbon-only"
+        green-scheduler.io/region: "US-ERCOT"
+    spec:
+      schedulerName: green-scheduler
+      containers:
+      - name: test-container
+        image: busybox
+        command: ["sh", "-c", "echo 'Starting carbon-only job at: '$(date); sleep 10; echo 'Job completed at: '$(date)"]
+      restartPolicy: Never
+  backoffLimit: 0

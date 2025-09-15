@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: carbon-aware-test-job
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        green-scheduler.io/policy: "prefer-low-carbon"
+        green-scheduler.io/max-delay: "2m"  # Short delay for testing
+        green-scheduler.io/region: "US-ERCOT"
+    spec:
+      schedulerName: green-scheduler  # Use our custom scheduler
+      containers:
+      - name: test-container
+        image: busybox
+        command: ["sh", "-c", "echo 'Starting carbon-aware job at: $(date)'; sleep 30; echo 'Job completed at: $(date)'"]
+      restartPolicy: Never
+  backoffLimit: 0

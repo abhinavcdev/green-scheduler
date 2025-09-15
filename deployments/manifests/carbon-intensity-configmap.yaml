@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: carbon-intensity-config
+  namespace: green-scheduler
+data:
+  # Set to a high value (above threshold) to demonstrate scheduling policies
+  carbon-intensity: "500"
